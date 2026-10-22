@@ -18,6 +18,7 @@ package org.breezyweather.sources.smhi
 
 import io.reactivex.rxjava3.core.Observable
 import org.breezyweather.sources.smhi.json.SmhiForecastResult
+import org.breezyweather.sources.smhi.json.SmhiWarning
 import retrofit2.http.GET
 import retrofit2.http.Path
 
@@ -27,4 +28,7 @@ interface SmhiApi {
         @Path("lon") lon: Double,
         @Path("lat") lat: Double,
     ): Observable<SmhiForecastResult>
+
+    @GET("warning.json")
+    fun getWarnings(): Observable<List<SmhiWarning>>
 }

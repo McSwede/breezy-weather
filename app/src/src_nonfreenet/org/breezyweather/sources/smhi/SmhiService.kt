@@ -61,6 +61,13 @@ class SmhiService @Inject constructor(
             .create(SmhiApi::class.java)
     }
 
+    private val mWarningsApi by lazy {
+        client
+            .baseUrl(SMHI_WARNINGS_BASE_URL)
+            .build()
+            .create(SmhiApi::class.java)
+    }
+
     override val attributionLinks = mapOf(
         "SMHI" to "https://www.smhi.se/"
     )
@@ -70,7 +77,8 @@ class SmhiService @Inject constructor(
         location: Location,
         requestedFeatures: List<SourceFeature>,
     ): Observable<WeatherWrapper> {
-        return mApi.getForecast(
+        val failedFeatures = mutableMapOf<SourceFeature, Throwable>()
+        val forecast = mApi.getForecast(
             location.longitude.roundDecimals(6)!!,
             location.latitude.roundDecimals(6)!!
         ).map {
@@ -97,6 +105,26 @@ class SmhiService @Inject constructor(
                 },
                 dailyForecast = getDailyForecast(location, it.timeSeries),
                 hourlyForecast = hourlyForecast
+            )
+        }
+
+        val warnings = if (SourceFeature.ALERT in requestedFeatures) {
+            mWarningsApi.getWarnings().onErrorResumeNext {
+                failedFeatures[SourceFeature.ALERT] = it
+                Observable.just(emptyList())
+            }
+        } else {
+            Observable.just(emptyList())
+        }
+
+        return Observable.zip(forecast, warnings) { forecastWrapper, smhiWarnings ->
+            forecastWrapper.copy(
+                alertList = if (SourceFeature.ALERT in requestedFeatures) {
+                    SmhiWarningMapper.getAlerts(location, smhiWarnings)
+                } else {
+                    null
+                },
+                failedFeatures = failedFeatures
             )
         }
     }
@@ -169,5 +197,7 @@ class SmhiService @Inject constructor(
 
     companion object {
         private const val SMHI_BASE_URL = "https://opendata-download-metfcst.smhi.se/api/"
+        private const val SMHI_WARNINGS_BASE_URL =
+            "https://opendata-download-warnings.smhi.se/ibww/api/version/1/"
     }
 }

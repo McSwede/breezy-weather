@@ -42,7 +42,8 @@ abstract class SmhiServiceStub(context: Context) :
 
     override val supportedFeatures = mapOf(
         SourceFeature.FORECAST to "SMHI (Creative commons Erkännande 4.0 SE)",
-        SourceFeature.CURRENT to "SMHI (Creative commons Erkännande 4.0 SE)"
+        SourceFeature.CURRENT to "SMHI (Creative commons Erkännande 4.0 SE)",
+        SourceFeature.ALERT to "SMHI (Villkor för konsekvensbaserade vädervarningar och meddelanden)"
     )
 
     override fun isFeatureSupportedForLocation(
