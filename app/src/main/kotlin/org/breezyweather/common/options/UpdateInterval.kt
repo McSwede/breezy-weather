@@ -29,6 +29,7 @@ enum class UpdateInterval(
 ) : BaseEnum {
 
     INTERVAL_NEVER("never", null),
+    INTERVAL_0_15("0:15", 15.minutes),
     INTERVAL_0_30("0:30", 30.minutes),
     INTERVAL_1_00("1:00", 1.hours),
     INTERVAL_1_30("1:30", 1.5.hours),

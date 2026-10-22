@@ -465,7 +465,7 @@ class WeatherUpdateJob @AssistedInject constructor(
         ) {
             val settings = SettingsManager.getInstance(context)
             val pollingRate = settings.updateInterval.interval
-            if (pollingRate != null && pollingRate > 15.minutes) {
+            if (pollingRate != null && pollingRate >= 15.minutes) {
                 val constraints = Constraints(
                     requiredNetworkType = NetworkType.CONNECTED,
                     requiresBatteryNotLow = settings.ignoreUpdatesWhenBatteryLow
