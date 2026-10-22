@@ -41,7 +41,8 @@ abstract class SmhiServiceStub(context: Context) :
     override val continent = SourceContinent.EUROPE
 
     override val supportedFeatures = mapOf(
-        SourceFeature.FORECAST to "SMHI (Creative commons Erkännande 4.0 SE)"
+        SourceFeature.FORECAST to "SMHI (Creative commons Erkännande 4.0 SE)",
+        SourceFeature.CURRENT to "SMHI (Creative commons Erkännande 4.0 SE)"
     )
 
     override fun isFeatureSupportedForLocation(

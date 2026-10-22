@@ -23,6 +23,7 @@ import breezyweather.domain.weather.model.Precipitation
 import breezyweather.domain.weather.model.PrecipitationProbability
 import breezyweather.domain.weather.model.Wind
 import breezyweather.domain.weather.reference.WeatherCode
+import breezyweather.domain.weather.wrappers.CurrentWrapper
 import breezyweather.domain.weather.wrappers.DailyWrapper
 import breezyweather.domain.weather.wrappers.HourlyWrapper
 import breezyweather.domain.weather.wrappers.TemperatureWrapper
@@ -31,6 +32,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.reactivex.rxjava3.core.Observable
 import org.breezyweather.common.exceptions.InvalidOrIncompleteDataException
 import org.breezyweather.common.extensions.getIsoFormattedDate
+import org.breezyweather.common.extensions.roundDecimals
 import org.breezyweather.common.extensions.toDateNoHour
 import org.breezyweather.sources.smhi.json.SmhiTimeSeries
 import org.breezyweather.unit.distance.Distance.Companion.kilometers
@@ -69,17 +71,32 @@ class SmhiService @Inject constructor(
         requestedFeatures: List<SourceFeature>,
     ): Observable<WeatherWrapper> {
         return mApi.getForecast(
-            location.longitude,
-            location.latitude
+            location.longitude.roundDecimals(6)!!,
+            location.latitude.roundDecimals(6)!!
         ).map {
             // If the API doesn’t return data, consider data as garbage and keep cached data
             if (it.timeSeries.isNullOrEmpty()) {
                 throw InvalidOrIncompleteDataException()
             }
 
+            val hourlyForecast = getHourlyForecast(it.timeSeries)
             WeatherWrapper(
+                current = if (SourceFeature.CURRENT in requestedFeatures) {
+                    hourlyForecast.firstOrNull()?.let { hour ->
+                        CurrentWrapper(
+                            weatherCode = hour.weatherCode,
+                            temperature = hour.temperature,
+                            wind = hour.wind,
+                            relativeHumidity = hour.relativeHumidity,
+                            pressure = hour.pressure,
+                            visibility = hour.visibility
+                        )
+                    }
+                } else {
+                    null
+                },
                 dailyForecast = getDailyForecast(location, it.timeSeries),
-                hourlyForecast = getHourlyForecast(it.timeSeries)
+                hourlyForecast = hourlyForecast
             )
         }
     }
