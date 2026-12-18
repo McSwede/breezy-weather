@@ -67,6 +67,7 @@ import org.breezyweather.ui.theme.ThemeManager
 import org.breezyweather.ui.theme.compose.BreezyWeatherTheme
 import org.breezyweather.ui.theme.resource.providers.ResourceProvider
 import org.breezyweather.ui.theme.weatherView.WeatherViewController
+import org.breezyweather.sources.temperaturnu.MeasuredTemperatureStore
 
 class FooterViewHolder(
     private val composeView: ComposeView,
@@ -101,6 +102,9 @@ class FooterViewHolder(
         val linkToOpen = rememberSaveable { mutableStateOf("") }
         val forecastSource = remember(location) {
             (context as MainActivity).sourceManager.getWeatherSource(location.forecastSource)
+        }
+        val measuredTemperatureHistory = remember(location) {
+            MeasuredTemperatureStore(context).getHistory(location)
         }
         val moreClickableLinkAnnotation = remember {
             LinkAnnotation.Clickable(
@@ -284,6 +288,41 @@ class FooterViewHolder(
                                         }
                                     } else {
                                         null
+                                    }
+                                )
+                            }
+                        }
+                        measuredTemperatureHistory?.let { history ->
+                            item {
+                                ListItem(
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                    headlineContent = {
+                                        Text(
+                                            stringResource(R.string.measured_temperature),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    },
+                                    supportingContent = {
+                                        Text(
+                                            text = buildAnnotatedString {
+                                                history.stationUrl?.let { url ->
+                                                    withLink(
+                                                        LinkAnnotation.Clickable(
+                                                            tag = history.sourceName,
+                                                            styles = TextLinkStyles(
+                                                                style = SpanStyle(textDecoration = TextDecoration.Underline)
+                                                            ),
+                                                            linkInteractionListener = {
+                                                                linkToOpen.value = url
+                                                                dialogLinkOpenState.value = true
+                                                            }
+                                                        )
+                                                    ) {
+                                                        append(history.sourceName)
+                                                    }
+                                                } ?: append(history.sourceName)
+                                            }
+                                        )
                                     }
                                 )
                             }

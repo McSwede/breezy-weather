@@ -40,6 +40,7 @@ enum class CardDisplay(
         R.string.hourly_forecast,
         { activity -> IntentHelper.startHourlyTrendDisplayManageActivity(activity) }
     ),
+    CARD_MEASURED_TEMPERATURE("measured_temperature", R.string.measured_temperature),
     CARD_PRECIPITATION("precipitation", R.string.precipitation),
     CARD_WIND("wind", R.string.wind),
     CARD_AIR_QUALITY("air_quality", R.string.air_quality),

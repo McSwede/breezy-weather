@@ -68,6 +68,7 @@ import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.domain.source.SelectableSource
 import org.breezyweather.domain.source.resourceName
 import org.breezyweather.sources.SourceManager
+import org.breezyweather.sources.temperaturnu.MeasuredTemperatureStore
 import org.breezyweather.ui.common.widgets.Material3ExpressiveCardListItem
 import org.breezyweather.ui.main.MainActivity
 import org.breezyweather.ui.settings.preference.composables.EditTextPreferenceView
@@ -378,6 +379,14 @@ fun SecondarySourcesPreference(
     val minutelySource = remember { mutableStateOf(location.minutelySource ?: "") }
     val alertSource = remember { mutableStateOf(location.alertSource ?: "") }
     val normalsSource = remember { mutableStateOf(location.normalsSource ?: "") }
+    val measuredTemperatureSource = remember {
+        mutableStateOf(
+            location.parameters[MeasuredTemperatureStore.SOURCE_ID]
+                ?.get(MeasuredTemperatureStore.PROVIDER)
+                ?: MeasuredTemperatureStore(context).getLegacyProvider()
+                ?: MeasuredTemperatureStore.TEMPERATUR_NU
+        )
+    }
     val reverseGeocodingSource = remember { mutableStateOf(location.reverseGeocodingSource ?: "") }
 
     val compatibleForecastSources = getCompatibleSources(
@@ -819,6 +828,29 @@ fun SecondarySourcesPreference(
                     normalsSource.value = sourceId
                     hasChangedASource.value = true
                 }
+                SourceView(
+                    title = stringResource(R.string.measured_temperature),
+                    selectedKey = measuredTemperatureSource.value,
+                    sourceList = listOf(
+                        Triple(
+                            MeasuredTemperatureStore.TEMPERATUR_NU,
+                            stringResource(R.string.settings_temperature_history_temperatur_nu),
+                            true
+                        ),
+                        Triple(
+                            MeasuredTemperatureStore.HOME_ASSISTANT,
+                            stringResource(R.string.settings_temperature_history_home_assistant),
+                            true
+                        )
+                    ).toImmutableList(),
+                    colors = ListItemDefaults.colors(
+                        containerColor = Color.Transparent
+                    ),
+                    withState = false
+                ) { sourceId ->
+                    measuredTemperatureSource.value = sourceId
+                    hasChangedASource.value = true
+                }
                 if (location.isCurrentPosition || location.needsGeocodeRefresh) {
                     SourceViewWithContinents(
                         title = stringResource(SourceFeature.REVERSE_GEOCODING.resourceName),
@@ -880,6 +912,13 @@ fun SecondarySourcesPreference(
                             alertSource = alertSource.value,
                             normalsSource = normalsSource.value,
                             reverseGeocodingSource = reverseGeocodingSource.value,
+                            parameters = location.parameters.toMutableMap().apply {
+                                put(
+                                    MeasuredTemperatureStore.SOURCE_ID,
+                                    (get(MeasuredTemperatureStore.SOURCE_ID).orEmpty() +
+                                        (MeasuredTemperatureStore.PROVIDER to measuredTemperatureSource.value))
+                                )
+                            },
                             needsGeocodeRefresh = (!location.isCurrentPosition && location.needsGeocodeRefresh) ||
                                 (hasChangedReverseGeocodingSource.value && location.isCurrentPosition),
                             // TODO: Will trigger a full refresh which we should avoid

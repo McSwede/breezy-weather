@@ -23,22 +23,23 @@ interface ViewType {
         const val PRECIPITATION_NOWCAST = 2
         const val DAILY = 3
         const val HOURLY = 4
-        const val PRECIPITATION = 5
-        const val WIND = 6
-        const val AIR_QUALITY = 7
-        const val POLLEN = 8
-        const val HUMIDITY = 9
-        const val UV = 10
-        const val VISIBILITY = 11
-        const val PRESSURE = 12
-        const val SUN = 13
-        const val MOON = 14
-        const val CLOCK = 15
+        const val MEASURED_TEMPERATURE = 5
+        const val PRECIPITATION = 6
+        const val WIND = 7
+        const val AIR_QUALITY = 8
+        const val POLLEN = 9
+        const val HUMIDITY = 10
+        const val UV = 11
+        const val VISIBILITY = 12
+        const val PRESSURE = 13
+        const val SUN = 14
+        const val MOON = 15
+        const val CLOCK = 16
         const val FOOTER = -1
 
         fun isHalfSizeableBlock(viewType: Int): Boolean? {
             return when (viewType) {
-                HEADER, ALERT, PRECIPITATION_NOWCAST, DAILY, HOURLY, FOOTER -> false
+                HEADER, ALERT, PRECIPITATION_NOWCAST, DAILY, HOURLY, MEASURED_TEMPERATURE, FOOTER -> false
                 PRECIPITATION, WIND, AIR_QUALITY, POLLEN, HUMIDITY, UV, VISIBILITY, PRESSURE, SUN, MOON, CLOCK -> true
                 else -> null
             }

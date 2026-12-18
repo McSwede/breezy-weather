@@ -81,6 +81,8 @@ import org.breezyweather.domain.location.model.isDaylight
 import org.breezyweather.domain.settings.CurrentLocationStore
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.domain.settings.SourceConfigStore
+import org.breezyweather.sources.temperaturnu.MeasuredTemperatureService
+import org.breezyweather.sources.temperaturnu.MeasuredTemperatureStore
 import org.breezyweather.remoteviews.presenters.ClockDayDetailsWidgetIMP
 import org.breezyweather.remoteviews.presenters.ClockDayHorizontalWidgetIMP
 import org.breezyweather.remoteviews.presenters.ClockDayVerticalWidgetIMP
@@ -112,6 +114,7 @@ class RefreshHelper @Inject constructor(
     private val locationRepository: LocationRepository,
     private val weatherRepository: WeatherRepository,
     private val currentLocationStore: CurrentLocationStore,
+    private val measuredTemperatureService: MeasuredTemperatureService,
 ) {
 
     /**
@@ -1013,6 +1016,17 @@ class RefreshHelper @Inject constructor(
             )
             locationRepository.insertParameters(location.formattedId, locationParameters)
             weatherRepository.insert(location, weather)
+            if (SettingsManager.getInstance(context).cardDisplayList.contains(
+                    org.breezyweather.common.options.appearance.CardDisplay.CARD_MEASURED_TEMPERATURE
+                )
+            ) {
+                runCatching {
+                    measuredTemperatureService.update(
+                        location.copy(parameters = locationParameters),
+                        MeasuredTemperatureStore(context)
+                    )
+                }
+            }
             return WeatherResult(weather, errors)
         } catch (e: Throwable) {
             e.printStackTrace()

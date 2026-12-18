@@ -61,6 +61,7 @@ class SettingsManager private constructor(
         const val DEFAULT_CARD_DISPLAY = "nowcast" +
             "&daily_forecast" +
             "&hourly_forecast" +
+            "&measured_temperature" +
             "&precipitation" +
             "&wind" +
             "&air_quality" +

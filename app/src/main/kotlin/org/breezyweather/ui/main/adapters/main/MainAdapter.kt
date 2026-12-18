@@ -39,6 +39,7 @@ import org.breezyweather.ui.main.adapters.main.holder.FooterViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.HeaderViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.HourlyViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.HumidityViewHolder
+import org.breezyweather.ui.main.adapters.main.holder.MeasuredTemperatureViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.MoonViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.PollenViewHolder
 import org.breezyweather.ui.main.adapters.main.holder.PrecipitationNowcastViewHolder
@@ -119,6 +120,12 @@ class MainAdapter(
                 if (c === CardDisplay.CARD_HOURLY_FORECAST && weather.nextHourlyForecast.isEmpty()) {
                     continue
                 }
+                if (c === CardDisplay.CARD_MEASURED_TEMPERATURE &&
+                    org.breezyweather.sources.temperaturnu.MeasuredTemperatureStore(activity)
+                        .getHistory(location)?.points.isNullOrEmpty()
+                ) {
+                    continue
+                }
                 if (c === CardDisplay.CARD_PRECIPITATION) {
                     val cal = Date().toCalendarWithTimeZone(location.timeZone)
                     val currentHour = cal[Calendar.HOUR_OF_DAY]
@@ -188,6 +195,7 @@ class MainAdapter(
         ViewType.PRECIPITATION_NOWCAST -> PrecipitationNowcastViewHolder(parent)
         ViewType.DAILY -> DailyViewHolder(parent)
         ViewType.HOURLY -> HourlyViewHolder(parent)
+        ViewType.MEASURED_TEMPERATURE -> MeasuredTemperatureViewHolder(parent)
         ViewType.PRECIPITATION -> PrecipitationViewHolder(parent)
         ViewType.WIND -> WindViewHolder(parent)
         ViewType.HUMIDITY -> HumidityViewHolder(parent)
@@ -280,6 +288,7 @@ class MainAdapter(
             // TODO: #1972 - Remove below when we have figured out how to avoid the touch conflict with the chart
             ViewType.DAILY,
             ViewType.HOURLY,
+            ViewType.MEASURED_TEMPERATURE,
             ViewType.PRECIPITATION_NOWCAST
         )
     }
@@ -345,6 +354,7 @@ class MainAdapter(
             CardDisplay.CARD_NOWCAST -> ViewType.PRECIPITATION_NOWCAST
             CardDisplay.CARD_DAILY_FORECAST -> ViewType.DAILY
             CardDisplay.CARD_HOURLY_FORECAST -> ViewType.HOURLY
+            CardDisplay.CARD_MEASURED_TEMPERATURE -> ViewType.MEASURED_TEMPERATURE
             CardDisplay.CARD_PRECIPITATION -> ViewType.PRECIPITATION
             CardDisplay.CARD_WIND -> ViewType.WIND
             CardDisplay.CARD_AIR_QUALITY -> ViewType.AIR_QUALITY
@@ -362,6 +372,7 @@ class MainAdapter(
             ViewType.PRECIPITATION_NOWCAST -> CardDisplay.CARD_NOWCAST
             ViewType.DAILY -> CardDisplay.CARD_DAILY_FORECAST
             ViewType.HOURLY -> CardDisplay.CARD_HOURLY_FORECAST
+            ViewType.MEASURED_TEMPERATURE -> CardDisplay.CARD_MEASURED_TEMPERATURE
             ViewType.PRECIPITATION -> CardDisplay.CARD_PRECIPITATION
             ViewType.WIND -> CardDisplay.CARD_WIND
             ViewType.AIR_QUALITY -> CardDisplay.CARD_AIR_QUALITY

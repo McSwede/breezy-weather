@@ -119,6 +119,7 @@ import org.breezyweather.sources.polleninfo.PollenInfoService
 import org.breezyweather.sources.recosante.RecosanteService
 import org.breezyweather.sources.smg.SmgService
 import org.breezyweather.sources.smhi.SmhiService
+import org.breezyweather.sources.temperaturnu.MeasuredTemperatureService
 import org.breezyweather.sources.veduris.VedurIsService
 import org.breezyweather.sources.wmosevereweather.WmoSevereWeatherService
 import java.text.Collator
@@ -203,6 +204,7 @@ class SourceManager @Inject constructor(
     smgService: SmgService,
     smhiService: SmhiService,
     ssmsService: SsmsService,
+    measuredTemperatureService: MeasuredTemperatureService,
     vedurIsService: VedurIsService,
     wmoSevereWeatherService: WmoSevereWeatherService,
 ) {
@@ -327,6 +329,7 @@ class SourceManager @Inject constructor(
                 }
         )
         addAll(broadcastSourceList)
+        add(measuredTemperatureService)
     }.toImmutableList()
 
     fun getSource(id: String): Source? = sourceList.firstOrNull { it.id == id }
@@ -429,6 +432,10 @@ class SourceManager @Inject constructor(
                     preferencesScreenSources.add(source)
                 }
             }
+            sourceList
+                .filterIsInstance<PreferencesParametersSource>()
+                .filter { it.hasPreferencesScreen(location) && !preferencesScreenSources.contains(it) }
+                .forEach { preferencesScreenSources.add(it) }
         }
 
         return preferencesScreenSources
